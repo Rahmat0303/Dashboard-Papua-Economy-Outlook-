@@ -86,7 +86,7 @@
           </select>
         </div>
         <div>
-          <label for="filterTahun" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Tahun PDRB</label>
+          <label for="filterTahun" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Tahun</label>
           <select id="filterTahun" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-sky-600 focus:outline-none"></select>
         </div>
         <div>
@@ -244,6 +244,33 @@
       'Papua Barat Daya': '#db2777',
       'Papua Pegunungan': '#059669'
     };
+    const PROV_TO_IHK_CITIES = {
+      'Papua Barat': ['MANOKWARI'],
+      'Papua Barat Daya': ['KOTA SORONG', 'KAB SORONG', 'KAB SORONG SELATAN'],
+      'Papua': ['KOTA JAYAPURA'],
+      'Papua Selatan': ['MERAUKE'],
+      'Papua Tengah': ['TIMIKA', 'KAB NABIRE'],
+      'Papua Pegunungan': ['KAB JAYAWIJAYA']
+    };
+
+    function getAllowedInfCities(prov) {
+      const allCities = [...new Set(appData.inflasi.map(r => r[1]))].filter(c => c !== 'INDONESIA').sort();
+      if (prov === 'ALL' || !PROV_TO_IHK_CITIES[prov]) return allCities;
+      const mapped = PROV_TO_IHK_CITIES[prov].filter(c => allCities.includes(c));
+      return mapped.length ? mapped : allCities;
+    }
+
+    function syncInfCityDropdown() {
+      const infCitySel = document.getElementById('filterInfCity');
+      const allowed = getAllowedInfCities(state.prov);
+      infCitySel.innerHTML = allowed.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (!allowed.includes(state.infCity)) {
+        // Prefer city that has data in state.infYear if multiple exist
+        const withData = allowed.find(c => appData.inflasi.some(r => r[1] === c && r[2] === state.infYear));
+        state.infCity = withData || allowed[0] || 'KOTA JAYAPURA';
+      }
+      infCitySel.value = state.infCity;
+    }
 
     let appData = INITIAL_DATA;
     let state = {
@@ -298,10 +325,7 @@
       if (!years.includes(state.tahun)) state.tahun = years[0] || 2025;
       yearSel.value = state.tahun;
 
-      const infCitySel = document.getElementById('filterInfCity');
-      infCitySel.innerHTML = infCities.map(c => `<option value="${c}">${c}</option>`).join('');
-      if (!infCities.includes(state.infCity)) state.infCity = infCities[0] || 'KOTA JAYAPURA';
-      infCitySel.value = state.infCity;
+      syncInfCityDropdown();
 
       const infYearSel = document.getElementById('filterInfYear');
       infYearSel.innerHTML = infYears.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -374,6 +398,7 @@
         document.getElementById('kpiInflasiSub').textContent = `${state.infCity} (${cityLatest[3]} ${state.infYear} M-to-M)`;
       } else {
         document.getElementById('kpiInflasi').textContent = '-';
+        document.getElementById('kpiInflasiSub').textContent = `${state.infCity} belum tercatat pada ${state.infYear}`;
       }
 
       renderCharts(provs, sortedSectors);
@@ -391,7 +416,7 @@
           datasets: [{
             label: `PDRB ADHK ${state.tahun} (Miliar Rp)`,
             data: barValues,
-            backgroundColor: provs.map(p => PROV_COLORS[p] || '#0369a1'),
+            backgroundColor: provs.map(p => { const c = PROV_COLORS[p] || '#0369a1'; return (state.prov === 'ALL' || state.prov === p) ? c : c + '33'; }),
             borderRadius: 6
           }]
         },
@@ -515,8 +540,10 @@
         document.getElementById('tableCountInfo').textContent = `Menampilkan ${filtered.length} baris PDRB`;
       } else {
         thead.innerHTML = '<tr><th class="px-3 py-2.5">Kota / Wilayah IHK</th><th class="px-3 py-2.5">Tahun</th><th class="px-3 py-2.5">Bulan</th><th class="px-3 py-2.5 text-right">Inflasi M-to-M (%)</th></tr>';
+        const allowedCities = getAllowedInfCities(state.prov);
         const filtered = appData.inflasi.filter(r => {
           if (r[2] !== state.infYear) return false;
+          if (state.prov !== 'ALL' && !allowedCities.includes(r[1])) return false;
           if (q && !(`${r[1]} ${r[3]}`).toLowerCase().includes(q)) return false;
           return true;
         }).slice(0, 150);
@@ -550,8 +577,21 @@
     }
 
     // Event Listeners
-    document.getElementById('filterProv').addEventListener('change', e => { state.prov = e.target.value; updateDashboard(); });
-    document.getElementById('filterTahun').addEventListener('change', e => { state.tahun = Number(e.target.value); updateDashboard(); });
+    document.getElementById('filterProv').addEventListener('change', e => {
+      state.prov = e.target.value;
+      syncInfCityDropdown();
+      updateDashboard();
+    });
+    document.getElementById('filterTahun').addEventListener('change', e => {
+      state.tahun = Number(e.target.value);
+      const infYears = [...new Set(appData.inflasi.map(r => r[2]))];
+      if (infYears.includes(state.tahun)) {
+        state.infYear = state.tahun;
+        document.getElementById('filterInfYear').value = state.infYear;
+      }
+      syncInfCityDropdown();
+      updateDashboard();
+    });
     document.getElementById('filterTriwulan').addEventListener('change', e => { state.triwulan = e.target.value; updateDashboard(); });
     document.getElementById('filterInfCity').addEventListener('change', e => { state.infCity = e.target.value; updateDashboard(); });
     document.getElementById('filterInfYear').addEventListener('change', e => { state.infYear = Number(e.target.value); updateDashboard(); });
