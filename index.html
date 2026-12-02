@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    html, body { max-width: 100%; overflow-x: hidden; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .leaflet-container { font-family: inherit; z-index: 10; }
     .papua-bubble {
@@ -121,33 +121,63 @@
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-900/65 to-emerald-950/35"></div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/60 to-transparent"></div>
 
-    <!-- Floating Pill Navbar -->
+    <!-- Floating Pill Navbar (1 baris rapi di HP & Desktop) -->
     <div class="relative z-20 mx-auto max-w-7xl px-4 sm:px-6">
-      <nav class="flex flex-wrap items-center justify-between gap-3 rounded-full bg-white/95 px-4 py-2.5 text-slate-900 shadow-lg ring-1 ring-slate-200/80 backdrop-blur-md dark:bg-slate-900/95 dark:text-white dark:ring-slate-700/80 sm:px-6">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-emerald-600 text-white shadow-sm">
-            <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
-          </span>
-          <div class="leading-tight">
-            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanah Papua</span>
-            <span class="block text-sm font-bold text-slate-900 dark:text-white">Papua Economic Outlook</span>
+      <nav class="rounded-2xl bg-white/95 px-3.5 py-2.5 text-slate-900 shadow-lg ring-1 ring-slate-200/80 backdrop-blur-md dark:bg-slate-900/95 dark:text-white dark:ring-slate-700/80 md:rounded-full md:px-6">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-emerald-600 text-white shadow-sm">
+              <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+            </span>
+            <div class="min-w-0 leading-tight">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanah Papua</span>
+              <span class="block truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">Papua Economic Outlook</span>
+            </div>
+          </div>
+
+          <!-- Desktop actions -->
+          <div class="hidden items-center gap-1.5 md:flex">
+            <button id="reloadDataBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" title="Muat ulang data terbaru dari Google Sheets">
+              <i id="reloadIcon" data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+              <span>Muat Ulang</span>
+            </button>
+            <button id="openMethodBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+              <i data-lucide="info" class="h-3.5 w-3.5"></i>
+              <span>Metodologi</span>
+            </button>
+            <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Ganti Tema Gelap/Terang">
+              <i id="themeIcon" data-lucide="moon" class="h-3.5 w-3.5"></i>
+              <span id="themeLabel">Mode Gelap</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+
+          <!-- Mobile compact actions -->
+          <div class="flex shrink-0 items-center gap-1.5 md:hidden">
+            <button id="mobileThemeBtn" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Ganti Tema">
+              <i id="mobileThemeIcon" data-lucide="moon" class="h-4 w-4"></i>
+            </button>
+            <button id="mobileMenuBtn" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-sky-600" aria-label="Buka Menu">
+              <i data-lucide="menu" class="h-4 w-4"></i>
+            </button>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button id="reloadDataBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" title="Muat ulang data terbaru dari Google Sheets">
-            <i id="reloadIcon" data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobileMenuDrawer" class="mt-2.5 hidden grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800 md:hidden">
+          <button id="mobileReloadBtn" type="button" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-slate-50 px-2 py-2 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
             <span>Muat Ulang</span>
           </button>
-          <button id="openMethodBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-            <i data-lucide="info" class="h-3.5 w-3.5"></i>
+          <button id="mobileMethodBtn" type="button" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-slate-50 px-2 py-2 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <i data-lucide="info" class="h-4 w-4"></i>
             <span>Metodologi</span>
           </button>
-          <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Ganti Tema Gelap/Terang">
-            <i id="themeIcon" data-lucide="moon" class="h-3.5 w-3.5"></i>
-            <span id="themeLabel">Mode Gelap</span>
-          </button>
-          <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500">
-            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <button id="mobileExportBtn" type="button" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2 py-2 text-[11px] font-semibold text-white">
+            <i data-lucide="download" class="h-4 w-4"></i>
             <span>Export CSV</span>
           </button>
         </div>
@@ -155,27 +185,27 @@
     </div>
 
     <!-- Hero Content -->
-    <div class="relative z-10 mx-auto mt-10 max-w-7xl px-4 pb-6 sm:mt-14 sm:px-6">
+    <div class="relative z-10 mx-auto mt-7 max-w-7xl px-4 pb-4 sm:mt-14 sm:px-6 sm:pb-6">
       <div class="max-w-2xl">
-        <span id="dataStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm">
+        <span id="dataStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm sm:text-xs">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
           <span id="dataStatusText">Update BPS: 2026-12-02</span>
         </span>
-        <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[42px]">
+        <h1 class="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[42px] lg:leading-tight">
           Selamat Datang di<br/>
           <span class="text-emerald-300">Dashboard Ekonomi</span> 6 Provinsi Papua
         </h1>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+        <p class="mt-2.5 max-w-xl text-xs leading-relaxed text-slate-200 sm:mt-3 sm:text-base">
           Temukan dan bandingkan data resmi PDRB, pertumbuhan ekonomi, inflasi, kemiskinan, IPM, dan TPT di Tanah Papua secara otomatis dari WebAPI BPS.
         </p>
 
         <!-- Hero Search Bar ala Dashboard Publik Jatim -->
-        <form id="heroSearchForm" class="mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-white/20 dark:bg-slate-900">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400"></i>
-            <input id="heroSearchInput" type="text" placeholder="Cari provinsi (mis. Papua Barat Daya), sektor, atau kota IHK..." class="w-full rounded-xl bg-transparent py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white" />
+        <form id="heroSearchForm" class="mt-5 flex w-full max-w-lg items-center gap-1.5 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-white/20 dark:bg-slate-900 sm:mt-6 sm:gap-2">
+          <div class="relative min-w-0 flex-1">
+            <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400 sm:left-3"></i>
+            <input id="heroSearchInput" type="text" placeholder="Cari provinsi, sektor, atau kota..." class="w-full min-w-0 rounded-xl bg-transparent py-2 pl-8 pr-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white sm:pl-9 sm:pr-3 sm:text-sm" />
           </div>
-          <button id="heroSearchBtn" type="submit" class="shrink-0 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500">Cari</button>
+          <button id="heroSearchBtn" type="submit" class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500 sm:px-5 sm:text-sm">Cari</button>
         </form>
       </div>
     </div>
@@ -218,7 +248,7 @@
   </section>
 
   <!-- Sticky Filter & Section Navigation Bar -->
-  <div class="sticky top-0 z-30 mt-5 border-y border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-900/95">
+  <div class="relative z-20 mt-4 border-y border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-900/95 md:sticky md:top-0 md:z-30 md:mt-5">
     <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
       <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -396,7 +426,7 @@
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div class="lg:col-span-8">
-          <div id="papuaMapContainer" class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800" style="height: 410px;"></div>
+          <div id="papuaMapContainer" class="h-[300px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 sm:h-[410px]"></div>
         </div>
         <aside id="provProfileCard" class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40 lg:col-span-4">
           <div>
@@ -671,8 +701,10 @@
       document.documentElement.classList.toggle('dark', dark);
       const label = document.getElementById('themeLabel');
       const icon = document.getElementById('themeIcon');
-      label.textContent = dark ? 'Mode Terang' : 'Mode Gelap';
-      icon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+      const mIcon = document.getElementById('mobileThemeIcon');
+      if (label) label.textContent = dark ? 'Mode Terang' : 'Mode Gelap';
+      if (icon) icon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+      if (mIcon) mIcon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
       if (window.lucide) lucide.createIcons();
       try { localStorage.setItem('papua_theme', dark ? 'dark' : 'light'); } catch (e) {}
     }
@@ -1480,11 +1512,37 @@
     document.getElementById('tabTableInflasi').addEventListener('click', () => setActiveTableTab('inflasi'));
     document.getElementById('tabTableSosial').addEventListener('click', () => setActiveTableTab('sosial'));
 
-    // Dark Mode Toggle
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+    // Dark Mode Toggle (Desktop & Mobile)
+    const toggleTheme = () => {
       applyTheme(!isDarkMode());
       updateMapTiles();
       updateDashboard();
+    };
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('mobileThemeBtn').addEventListener('click', toggleTheme);
+
+    // Mobile Menu Drawer & Actions
+    const mobileDrawer = document.getElementById('mobileMenuDrawer');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      const isHidden = mobileDrawer.classList.contains('hidden');
+      mobileDrawer.classList.toggle('hidden', !isHidden);
+      mobileDrawer.classList.toggle('grid', isHidden);
+    });
+    document.getElementById('mobileReloadBtn').addEventListener('click', () => {
+      mobileDrawer.classList.add('hidden');
+      mobileDrawer.classList.remove('grid');
+      if (LIVE_SYNC_URL && LIVE_SYNC_URL.startsWith('https://')) fetchLiveSync(LIVE_SYNC_URL, true);
+    });
+    document.getElementById('mobileMethodBtn').addEventListener('click', () => {
+      mobileDrawer.classList.add('hidden');
+      mobileDrawer.classList.remove('grid');
+      methodModal.classList.remove('hidden');
+      methodModal.classList.add('flex');
+    });
+    document.getElementById('mobileExportBtn').addEventListener('click', () => {
+      mobileDrawer.classList.add('hidden');
+      mobileDrawer.classList.remove('grid');
+      document.getElementById('exportCsvBtn').click();
     });
 
     // Map Metric Switcher & Reset
